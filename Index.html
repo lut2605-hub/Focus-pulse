@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusPulse - Hábitos y Enfoque</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex justify-center items-center p-4">
+
+  <div class="w-full max-w-md bg-slate-800 rounded-3xl p-6 shadow-2xl border border-slate-700">
+    
+    <!-- Encabezado -->
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-teal-400 to-indigo-500 bg-clip-text text-transparent">FocusPulse</h1>
+        <p class="text-xs text-slate-400">Modo de Alta Productividad</p>
+      </div>
+      <span class="bg-teal-500/10 text-teal-400 text-xs px-3 py-1 rounded-full border border-teal-500/20 font-semibold">Prototipo MVP</span>
+    </div>
+
+    <!-- Sección 1: Temporizador Pomodoro -->
+    <div class="bg-slate-900/60 rounded-2xl p-6 text-center border border-slate-700/50 mb-6">
+      <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Bloque de Enfoque</span>
+      <div id="timer" class="text-5xl font-extrabold my-3 tracking-tight font-mono text-indigo-400">25:00</div>
+      <div class="flex justify-center gap-3">
+        <button id="startBtn" onclick="toggleTimer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-2 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/30">
+          <i class="fa-solid fa-play mr-2"></i>Iniciar
+        </button>
+        <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-medium px-4 py-2 rounded-xl text-sm transition-all">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sección 2: Top 3 Tareas del Día -->
+    <div class="mb-6">
+      <h2 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-bullseye text-teal-400"></i> Top 3 Enfoques de Hoy
+      </h2>
+      <div class="space-y-2" id="taskList">
+        <input type="text" placeholder="1. Tarea principal..." class="w-full bg-slate-900/40 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400 transition-colors">
+        <input type="text" placeholder="2. Segunda prioridad..." class="w-full bg-slate-900/40 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400 transition-colors">
+        <input type="text" placeholder="3. Tercera prioridad..." class="w-full bg-slate-900/40 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400 transition-colors">
+      </div>
+    </div>
+
+    <!-- Sección 3: Hábitos Diarios -->
+    <div>
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+          <i class="fa-solid fa-check-double text-indigo-400"></i> Hábitos Clave
+        </h2>
+        <span id="habitProgress" class="text-xs text-slate-400 font-mono">0%</span>
+      </div>
+      
+      <!-- Barra de Progreso -->
+      <div class="w-full bg-slate-700 h-2 rounded-full mb-4 overflow-hidden">
+        <div id="progressBar" class="bg-gradient-to-r from-teal-400 to-indigo-500 h-full w-0 transition-all duration-300"></div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/30 border border-slate-700/40 cursor-pointer hover:bg-slate-700/20 transition-all">
+          <input type="checkbox" onchange="updateProgress()" class="habit-check rounded border-slate-600 text-teal-500 focus:ring-0 w-4 h-4">
+          <span class="text-sm text-slate-300">Hidratación (2L agua)</span>
+        </label>
+        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/30 border border-slate-700/40 cursor-pointer hover:bg-slate-700/20 transition-all">
+          <input type="checkbox" onchange="updateProgress()" class="habit-check rounded border-slate-600 text-teal-500 focus:ring-0 w-4 h-4">
+          <span class="text-sm text-slate-300">Lectura o Estudio (20 min)</span>
+        </label>
+        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/30 border border-slate-700/40 cursor-pointer hover:bg-slate-700/20 transition-all">
+          <input type="checkbox" onchange="updateProgress()" class="habit-check rounded border-slate-600 text-teal-500 focus:ring-0 w-4 h-4">
+          <span class="text-sm text-slate-300">Ejercicio / Caminata</span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Lógica del Temporizador
+    let timeLeft = 25 * 60;
+    let timerId = null;
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const secs = (timeLeft % 60).toString().padStart(2, '0');
+      document.getElementById('timer').textContent = `${mins}:${secs}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (timerId === null) {
+        timerId = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            alert('¡Tiempo de enfoque terminado! Toma un descanso.');
+          }
+        }, 1000);
+        btn.innerHTML = '<i class="fa-solid fa-pause mr-2"></i>Pausar';
+        btn.classList.replace('bg-indigo-600', 'bg-amber-600');
+      } else {
+        clearInterval(timerId);
+        timerId = null;
+        btn.innerHTML = '<i class="fa-solid fa-play mr-2"></i>Continuar';
+        btn.classList.replace('bg-amber-600', 'bg-indigo-600');
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      timeLeft = 25 * 60;
+      updateTimerDisplay();
+      const btn = document.getElementById('startBtn');
+      btn.innerHTML = '<i class="fa-solid fa-play mr-2"></i>Iniciar';
+      btn.classList.remove('bg-amber-600');
+      btn.classList.add('bg-indigo-600');
+    }
+
+    // Lógica de Progreso de Hábitos
+    function updateProgress() {
+      const checks = document.querySelectorAll('.habit-check');
+      const total = checks.length;
+      let completed = 0;
+      
+      checks.forEach(c => { if (c.checked) completed++; });
+      
+      const percentage = Math.round((completed / total) * 100);
+      document.getElementById('progressBar').style.width = `${percentage}%`;
+      document.getElementById('habitProgress').textContent = `${percentage}%`;
+    }
+  </script>
+</body>
+</html>
